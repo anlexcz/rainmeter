@@ -38,7 +38,7 @@ Button 'Nova tabule' 152 {
  $dest=Join-Path $base ('Board-'+[guid]::NewGuid().ToString('N').Substring(0,8))
  New-Item -ItemType Directory -Path $dest | Out-Null
  # Keep the generated skin in sync via a copy of the current template.
- Copy-Item -LiteralPath (Join-Path $base 'Departures.ini') -Destination (Join-Path $dest 'Departures.ini')
+ Set-Content -LiteralPath (Join-Path $dest 'Departures.ini') -Value "[Rainmeter]`r`n@Include=#@#..\Departures\Departures.ini" -Encoding Unicode
  SaveBoard $dest
  [Windows.Forms.MessageBox]::Show('Rainmeter: Refresh all, Manage, Departures, '+(Split-Path $dest -Leaf)+', Load.')
  } catch {[Windows.Forms.MessageBox]::Show($_.Exception.Message)}
