@@ -36,14 +36,14 @@ function Render()
  local x=12
  for i=1,16 do
  local m="Filter"..k..i; local v=a[i]; local label=k=="t" and (types[v] or v) or v
- local w=k=="t" and 46 or 24
+ local w=k=="t" and 46 or 18
  if display and v then
- if x+w>324 then x=12;y=y+25 end
- opt(m,"X",x);opt(m,"Y",y);opt(m,"W",w);opt(m,"Text",label);opt(m,"SolidColor",filters[k][v] and "255,54,54,255" or "70,70,70,255");show(m,true);x=x+w+3
+ if x+w>324 then x=12;y=y+21 end
+ opt(m,"X",x);opt(m,"Y",y);opt(m,"W",w);opt(m,"H",18);opt(m,"Padding","0,0,0,0");opt(m,"Text",label);opt(m,"SolidColor",filters[k][v] and "255,54,54,255" or "70,70,70,255");show(m,true);x=x+w+3
  else show(m,false) end
  end
  local m="Clear"..k; show(m,active(filters[k]));opt(m,"X",340);opt(m,"Y",y)
- if display then y=y+25 end
+ if display then y=y+21 end
  end
  visible={}; local now=os.time()
  for _,r in ipairs(rows) do if #visible<count and tonumber(r[10]) and tonumber(r[10])>=now and allowed(filters.p,r[4]) and allowed(filters.l,r[2]) and allowed(filters.t,r[9]) then visible[#visible+1]=r end end
@@ -53,10 +53,10 @@ function Render()
  local function set(n,v) opt(n..i,"Text",v) end
  local function pos(n,dy) opt(n..i,"Y",y+dy) end
  set("Line",r[2]);set("Head",r[3]);set("Platform",r[4]~="" and r[4] or "?");set("Time",r[5]);set("Detail",r[8]);set("Minutes",math.max(0,math.ceil((tonumber(r[10])-now)/60)).." min")
- opt("Badge"..i,"Shape","Rectangle 12,"..y..",28,28 | Fill Color "..(colors[tonumber(r[9])] or "90,90,90,255").." | StrokeWidth 0")
- opt("PlatformBadge"..i,"Shape","Rectangle 209,"..(y+4)..",20,20 | Fill Color 85,85,85,255 | StrokeWidth 0")
- pos("Line",3);pos("Head",5);pos("Platform",6);pos("Time",6);pos("Detail",6);pos("Minutes",4)
- y=y+(detail and 34 or 31)
+ opt("Badge"..i,"Shape","Rectangle 12,"..y..",24,24 | Fill Color "..(colors[tonumber(r[9])] or "90,90,90,255").." | StrokeWidth 0")
+ opt("PlatformBadge"..i,"Shape","Rectangle 209,"..(y+5)..",16,16 | Fill Color 85,85,85,255 | StrokeWidth 0")
+ pos("Line",2);pos("Head",3);pos("Platform",5);pos("Time",3);pos("Detail",3);pos("Minutes",2)
+ y=y+(detail and 34 or 27)
  end end
  opt("MeterTitle","Text",title);opt("MeterLegend","Text",status.." | "..count.." | "..(detail and "Detail" or "Compact"));opt("MeterLegend","Y",y+3)
  opt("MeterBackground","Shape","Rectangle 0,0,360,"..(y+24).." | Fill Color #BackgroundColor# | StrokeWidth 0")
