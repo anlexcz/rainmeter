@@ -21,8 +21,6 @@ try {
     $data | ConvertTo-Json -Depth 30 | Set-Content -LiteralPath $cache -Encoding UTF8
   }
   $rows = foreach ($d in @($data.departures)) {
-    if ($cfg.lines -and $d.route.short_name -notin $cfg.lines) { continue }
-    if ($cfg.platforms -and $d.stop.platform_code -notin $cfg.platforms) { continue }
     $scheduled = $d.departure_timestamp.scheduled
     if (-not $scheduled) { $scheduled = $d.departure.timestamp.scheduled }
     $predicted = $d.departure_timestamp.predicted
@@ -34,11 +32,11 @@ try {
     if ($when -lt [DateTimeOffset]::Now) { continue }
     [pscustomobject]@{when=$when;scheduled=$(if ($scheduled) {[DateTimeOffset]::Parse([string]$scheduled).ToLocalTime().ToString('HH:mm')} else {'--:--'});line=$d.route.short_name;head=$d.trip.headsign;platform=$(if ($d.stop.platform_code) {$d.stop.platform_code} else {$d.stop.platform});minutes=$min;live=[bool]$predicted;delay=$d.delay.minutes;type=$d.route.type}
   }
-  $rows = @($rows | Sort-Object when | Select-Object -First 6)
+  $rows = @($rows | Sort-Object when | Select-Object -First 100)
   function Clean($v) { ([string]$v) -replace '[\r\n\t]', ' ' }
   Write-Output ((@('HEADER',(Clean ($stops -join ' / ')),(Get-Item $cache).LastWriteTime.ToString('HH:mm:ss'),(Clean ($cfg.platforms -join ', '))) -join [char]9))
   foreach ($r in $rows) {
     $delay = if ($null -ne $r.delay -and $r.delay -gt 0) { '+' + $r.delay } else { '' }
-    Write-Output ((@('ROW',(Clean $r.line),(Clean $r.head),(Clean $r.platform),$r.scheduled,$r.minutes,([int]$r.live),$delay,$r.type) -join [char]9))
+    Write-Output ((@('ROW',(Clean $r.line),(Clean $r.head),(Clean $r.platform),$r.scheduled,$r.minutes,([int]$r.live),$delay,$r.type,$r.when.ToUnixTimeSeconds()) -join [char]9))
   }
 } catch { Write-Output 'ERROR' }
