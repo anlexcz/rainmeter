@@ -32,13 +32,13 @@ try {
     $when = [DateTimeOffset]::Parse([string]$stamp).ToLocalTime()
     $min = [math]::Ceiling(($when - [DateTimeOffset]::Now).TotalMinutes)
     if ($when -lt [DateTimeOffset]::Now) { continue }
-    [pscustomobject]@{when=$when;line=$d.route.short_name;head=$d.trip.headsign;platform=$(if ($d.stop.platform_code) {$d.stop.platform_code} else {$d.stop.platform});minutes=$min;live=[bool]$predicted;delay=$d.delay.minutes;type=$d.route.type}
+    [pscustomobject]@{when=$when;scheduled=$(if ($scheduled) {[DateTimeOffset]::Parse([string]$scheduled).ToLocalTime().ToString('HH:mm')} else {'--:--'});line=$d.route.short_name;head=$d.trip.headsign;platform=$(if ($d.stop.platform_code) {$d.stop.platform_code} else {$d.stop.platform});minutes=$min;live=[bool]$predicted;delay=$d.delay.minutes;type=$d.route.type}
   }
   $rows = @($rows | Sort-Object when | Select-Object -First 6)
   function Clean($v) { ([string]$v) -replace '[\r\n\t]', ' ' }
   Write-Output ((@('HEADER',(Clean ($stops -join ' / ')),(Get-Item $cache).LastWriteTime.ToString('HH:mm:ss'),(Clean ($cfg.platforms -join ', '))) -join [char]9))
   foreach ($r in $rows) {
     $delay = if ($null -ne $r.delay -and $r.delay -gt 0) { '+' + $r.delay } else { '' }
-    Write-Output ((@('ROW',(Clean $r.line),(Clean $r.head),(Clean $r.platform),$r.when.ToString('HH:mm'),$r.minutes,([int]$r.live),$delay,$r.type) -join [char]9))
+    Write-Output ((@('ROW',(Clean $r.line),(Clean $r.head),(Clean $r.platform),$r.scheduled,$r.minutes,([int]$r.live),$delay,$r.type) -join [char]9))
   }
 } catch { Write-Output 'ERROR' }
