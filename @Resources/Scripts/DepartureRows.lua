@@ -19,9 +19,11 @@ function Update()
       i=i+1
       local function set(name,value) SKIN:Bang("!SetOption",name..i,"Text",value or "") end
       set("Line",fields[2]); set("Head",fields[3]); set("Platform",filter=="" and ((fields[4] or "")~="" and fields[4] or "?") or "")
-      set("Time",fields[5]); set("Minutes",(fields[6] or "").." min"); set("Detail",(fields[7]=="1" and "LIVE" or "PLAN").." "..(fields[8] or ""))
+      set("Time",fields[5]); set("Minutes",(fields[6] or "").." min"); set("Detail",fields[8] or "")
+      SKIN:Bang("!SetOption","Detail"..i,"FontColor","240,180,65,255")
       SKIN:Bang("!SetOption","Badge"..i,"Shape","Rectangle 12,"..(34+(i-1)*31)..",28,28 | Fill Color "..(colors[tonumber(fields[9])] or "90,90,90,255").." | StrokeWidth 0")
       SKIN:Bang("!ShowMeterGroup","Row"..i)
+      if filter~="" then SKIN:Bang("!HideMeter","Platform"..i); SKIN:Bang("!HideMeter","PlatformBadge"..i) end
     end
   end
   for j=i+1,6 do SKIN:Bang("!HideMeterGroup","Row"..j) end
