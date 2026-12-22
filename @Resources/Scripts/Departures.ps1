@@ -31,18 +31,14 @@ try {
     if (-not $stamp) { continue }
     $when = [DateTimeOffset]::Parse([string]$stamp).ToLocalTime()
     $min = [math]::Ceiling(($when - [DateTimeOffset]::Now).TotalMinutes)
-    if ($min -lt 0) { continue }
-    [pscustomobject]@{when=$when;line=$d.route.short_name;head=$d.trip.headsign;platform=$d.stop.platform_code;minutes=$min;live=[bool]$predicted;delay=$d.delay.minutes}
+    if ($when -lt [DateTimeOffset]::Now) { continue }
+    [pscustomobject]@{when=$when;line=$d.route.short_name;head=$d.trip.headsign;platform=$d.stop.platform_code;minutes=$min;live=[bool]$predicted;delay=$d.delay.minutes;type=$d.route.type}
   }
   $rows = @($rows | Sort-Object when | Select-Object -First 6)
-  if (!$rows.Count) { Write-Output 'Zadne odjezdy'; exit }
+  function Clean($v) { ([string]$v) -replace '[\r\n\t]', ' ' }
+  Write-Output ((@('HEADER',(Clean ($stops -join ' / ')),(Get-Item $cache).LastWriteTime.ToString('HH:mm:ss')) -join [char]9))
   foreach ($r in $rows) {
-    $mark = if ($r.live) { '*' } else { '~' }
-    $head = [string]$r.head
-    if ($head.Length -gt 23) { $head = $head.Substring(0,22) + '...' }
     $delay = if ($null -ne $r.delay -and $r.delay -gt 0) { '+' + $r.delay } else { '' }
-    Write-Output ('{0,-4} {1}  {2} {3}m{4} {5}' -f $r.line,$head,$r.when.ToString('HH:mm'),$r.minutes,$mark,$delay)
+    Write-Output ((@('ROW',(Clean $r.line),(Clean $r.head),(Clean $r.platform),$r.when.ToString('HH:mm'),$r.minutes,([int]$r.live),$delay,$r.type) -join [char]9))
   }
-} catch {
-  Write-Output 'Data nedostupna - zkontroluj nastaveni / API.'
-}
+} catch { Write-Output 'ERROR' }
