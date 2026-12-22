@@ -39,7 +39,7 @@ function Render()
  local w=k=="t" and 46 or 18
  if display and v then
  if x+w>324 then x=12;y=y+21 end
- opt(m,"X",x);opt(m,"Y",y);opt(m,"W",w);opt(m,"H",18);opt(m,"Padding","0,0,0,0");opt(m,"Text",label);opt(m,"SolidColor",filters[k][v] and "255,54,54,255" or "70,70,70,255");show(m,true);x=x+w+3
+ opt(m,"X",x+w/2);opt(m,"Y",y+9);opt(m,"StringAlign","CenterCenter");opt(m,"W",w);opt(m,"H",18);opt(m,"Padding","0,0,0,0");opt(m,"Text",label);opt(m,"SolidColor",filters[k][v] and "255,54,54,255" or "70,70,70,255");show(m,true);x=x+w+3
  else show(m,false) end
  end
  local m="Clear"..k; show(m,active(filters[k]));opt(m,"X",340);opt(m,"Y",y)
@@ -55,10 +55,13 @@ function Render()
  set("Line",r[2]);set("Head",r[3]);set("Platform",r[4]~="" and r[4] or "?");set("Time",r[5]);set("Detail",r[8]);set("Minutes",math.max(0,math.ceil((tonumber(r[10])-now)/60)).." min")
  opt("Badge"..i,"Shape","Rectangle 12,"..y..",24,24 | Fill Color "..(colors[tonumber(r[9])] or "90,90,90,255").." | StrokeWidth 0")
  opt("PlatformBadge"..i,"Shape","Rectangle 209,"..(y+5)..",16,16 | Fill Color 85,85,85,255 | StrokeWidth 0")
- pos("Line",2);pos("Head",3);pos("Platform",5);pos("Time",3);pos("Detail",3);pos("Minutes",2)
+ pos("Line",2);pos("Head",detail and 0 or 3);pos("Platform",13);pos("Time",3);pos("Detail",3);pos("Minutes",2)
+ local info={}; for j=11,12 do if r[j] and r[j]~="" then info[#info+1]=r[j] end end
+ if r[13] and r[13]~="" and title:find(" / ",1,true) then info[#info+1]=r[13] end
+ set("Vehicle",table.concat(info," | "));pos("Vehicle",17);show("Vehicle"..i,detail and #info>0)
  y=y+(detail and 34 or 27)
  end end
- opt("MeterTitle","Text",title);opt("MeterLegend","Text",status.." | "..count.." | "..(detail and "Detail" or "Compact"));opt("MeterLegend","Y",y+3)
+ opt("MeterTitle","Text",title);opt("MeterLegend","Text",status);opt("MeterLegend","Y",y+3);opt("ModeButton","Text",detail and "DETAIL" or "KOMPAKT");opt("ModeButton","Y",y+3)
  opt("MeterBackground","Shape","Rectangle 0,0,360,"..(y+24).." | Fill Color #BackgroundColor# | StrokeWidth 0")
  opt("MeterAccent","Shape","Rectangle 0,"..(y+22)..",360,2 | Fill Color #AccentColor# | StrokeWidth 0")
  SKIN:Bang("!UpdateMeter","*");SKIN:Bang("!Redraw")
@@ -68,7 +71,7 @@ function Update()
  if raw~=last then
  last=raw;rows={}
  for line in raw:gmatch("[^\r\n]+") do local r={};for v in (line.."\t"):gmatch("(.-)\t") do r[#r+1]=v end
- if r[1]=="HEADER" then title=r[2];status="Data: "..r[3] elseif r[1]=="ROW" then rows[#rows+1]=r elseif r[1]=="ERROR" then status="API / config error" end end
+ if r[1]=="HEADER" then title=r[2];status="Data: "..r[3]..(r[5]=="1" and " | CACHE" or "") elseif r[1]=="ROW" then rows[#rows+1]=r elseif r[1]=="ERROR" then status="API / config error" end end
  end
  Render();return #visible
 end
