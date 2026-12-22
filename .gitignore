@@ -10,3 +10,5 @@
 *.bak
 
 *.local.txt
+
+Departures/Board-*/
