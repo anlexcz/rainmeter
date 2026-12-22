@@ -76,3 +76,6 @@ function Update()
  end
  Render();return #visible
 end
+
+function CountDown() Count(-1) end
+function CountUp() Count(1) end
