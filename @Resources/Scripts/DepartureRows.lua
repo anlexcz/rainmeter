@@ -57,12 +57,12 @@ function Render()
  opt("Badge"..i,"Shape","Rectangle 12,"..y..",24,24 | Fill Color "..(colors[tonumber(r[9])] or "90,90,90,255").." | StrokeWidth 0")
  opt("PlatformBadge"..i,"Shape","Rectangle 209,"..(y+5)..",16,16 | Fill Color 85,85,85,255 | StrokeWidth 0")
  pos("Line",2);pos("Head",detail and 0 or 3);pos("Platform",13);pos("Time",3);pos("Detail",3);pos("Minutes",2)
- local info={}; for j=11,12 do if r[j] and r[j]~="" then info[#info+1]=r[j] end end
+ local info={}; for j=11,11 do if r[j] and r[j]~="" then info[#info+1]=r[j] end end
  if r[13] and r[13]~="" and title:find(" / ",1,true) then info[#info+1]=r[13] end
  set("Vehicle",table.concat(info," | "));pos("Vehicle",17);show("Vehicle"..i,detail and #info>0)
- y=y+(detail and 34 or 27)
+ y=y+((detail and #info>0) and 34 or 27)
  end end
- opt("MeterTitle","Text",title);opt("MeterLegend","Text",status);opt("MeterLegend","Y",y+3);opt("ModeButton","Text",detail and "DETAIL" or "KOMPAKT");opt("ModeButton","Y",y+3)
+ opt("MeterTitle","Text",title);opt("MeterLegend","Text",status.." | "..count);opt("MeterLegend","Y",y+3);opt("ModeButton","Text",detail and "DETAIL" or "KOMPAKT");opt("ModeButton","Y",y+3)
  opt("MeterBackground","Shape","Rectangle 0,0,360,"..(y+24).." | Fill Color #BackgroundColor# | StrokeWidth 0")
  opt("MeterAccent","Shape","Rectangle 0,"..(y+22)..",360,2 | Fill Color #AccentColor# | StrokeWidth 0")
  SKIN:Bang("!UpdateMeter","*");SKIN:Bang("!Redraw")
