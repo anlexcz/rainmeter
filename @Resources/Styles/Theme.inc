@@ -1,0 +1,11 @@
+[Variables]
+WidgetWidth=360
+Padding=16
+BackgroundColor=0,0,0,179
+AccentColor=255,54,54,255
+TextColor=255,255,255,255
+MutedColor=170,170,170,255
+FontPrimary=Segoe UI
+FontClock=Bahnschrift
+ClockSize=40
+DateSize=11
