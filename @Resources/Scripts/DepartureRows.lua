@@ -2,6 +2,7 @@ local rows, filters, choices = {}, {p={},l={},t={}}, {p={},l={},t={}}
 local colors={[0]="180,30,40,255",[1]="190,40,50,255",[2]="120,90,45,255",[3]="0,118,168,255",[4]="0,130,130,255",[11]="0,118,168,255"}
 local types={["0"]="TRAM",["1"]="METRO",["2"]="VLAK",["3"]="BUS",["4"]="LOD",["11"]="TROL"}
 local last, title, status, count, detail, path
+local boardTitle
 local function opt(m,k,v) SKIN:Bang("!SetOption",m,k,tostring(v)) end
 local function show(m,b) SKIN:Bang(b and "!ShowMeter" or "!HideMeter",m) end
 local function active(t) return next(t)~=nil end
@@ -71,7 +72,7 @@ function Update()
  if raw~=last then
  last=raw;rows={}
  for line in raw:gmatch("[^\r\n]+") do local r={};for v in (line.."\t"):gmatch("(.-)\t") do r[#r+1]=v end
- if r[1]=="HEADER" then title=r[2];status="Data: "..r[3]..(r[5]=="1" and " | CACHE" or "") elseif r[1]=="ROW" then rows[#rows+1]=r elseif r[1]=="ERROR" then status="API / config error" end end
+ if r[1]=="HEADER" then if boardTitle and boardTitle~=r[2] then filters={p={},l={},t={}};save() end; boardTitle=r[2];title=r[2];status="Data: "..r[3]..(r[5]=="1" and " | CACHE" or "") elseif r[1]=="ROW" then rows[#rows+1]=r elseif r[1]=="ERROR" then status="API / config error" end end
  end
  Render();return #visible
 end
