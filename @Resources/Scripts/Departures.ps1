@@ -1,8 +1,9 @@
-param([string]$ConfigPath)
+param([string]$ConfigPath,[string]$FallbackPath,[string]$ExamplePath)
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding($false)
 $root = Join-Path $env:LOCALAPPDATA 'AnlexDesktop'
 try {
+  if (!(Test-Path -LiteralPath $ConfigPath)) { $ConfigPath = if(Test-Path -LiteralPath $FallbackPath){$FallbackPath}else{$ExamplePath} }
   $cfg = Get-Content -LiteralPath $ConfigPath -Raw -Encoding UTF8 | ConvertFrom-Json
   $token = [Environment]::GetEnvironmentVariable('GOLEMIO_API_TOKEN','User')
   if (-not $token) { throw 'Chybi API token GOLEMIO_API_TOKEN.' }
@@ -33,7 +34,7 @@ try {
     $when = [DateTimeOffset]::Parse([string]$stamp).ToLocalTime()
     $min = [math]::Ceiling(($when - [DateTimeOffset]::Now).TotalMinutes)
     if ($when -lt [DateTimeOffset]::Now) { continue }
-    [pscustomobject]@{when=$when;scheduled=$(if ($scheduled) {[DateTimeOffset]::Parse([string]$scheduled).ToLocalTime().ToString('HH:mm')} else {'--:--'});line=$d.route.short_name;head=$d.trip.headsign;platform=$(if ($d.stop.platform_code) {$d.stop.platform_code} else {$d.stop.platform});minutes=$min;live=[bool]$predicted;delay=$d.delay.minutes;type=$d.route.type;vehicle=$d.trip.vehicle_registration_number;vehicleType=$d.trip.vehicle_type;stopName=$d.stop.name}
+    [pscustomobject]@{when=$when;scheduled=$(if ($scheduled) {[DateTimeOffset]::Parse([string]$scheduled).ToLocalTime().ToString('HH:mm')} else {'--:--'});line=$d.route.short_name;head=$d.trip.headsign;platform=$(if ($d.stop.platform_code) {$d.stop.platform_code} else {$d.stop.platform});minutes=$min;live=[bool]$predicted;delay=$d.delay.minutes;type=$d.route.type;vehicle=$(if($d.trip.vehicle_registration_number){$d.trip.vehicle_registration_number}else{$d.vehicle.registration_number});vehicleType=$(if($d.trip.vehicle_type){$d.trip.vehicle_type}else{$d.vehicle.type});stopName=$d.stop.name}
   }
   $rows = @($rows | Sort-Object when | Select-Object -First 100)
   function Clean($v) { ([string]$v) -replace '[\r\n\t]', ' ' }
