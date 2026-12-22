@@ -1,0 +1,10 @@
+@Resources/Config/Local/
+@Resources/Cache/
+@Resources/Logs/
+*.local.inc
+*.local.json
+.env
+.env.*
+*token*.json
+*credentials*.json
+*.bak
