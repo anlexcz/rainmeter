@@ -9,17 +9,18 @@ function Update()
   local i = 0
   local title = "PID"
   local status = "Loading..."
+  local filter = ""
   for line in raw:gmatch("[^\r\n]+") do
     local fields = {}
     for value in (line.."\t"):gmatch("(.-)\t") do fields[#fields+1]=value end
-    if fields[1]=="HEADER" then title=fields[2] or title; status="Data: "..(fields[3] or "")
+    if fields[1]=="HEADER" then title=fields[2] or title; status="Data: "..(fields[3] or ""); filter=fields[4] or ""; status=status.." | "..(filter=="" and "ALL" or filter)
     elseif fields[1]=="ERROR" then status="API / config error"
     elseif fields[1]=="ROW" and i<6 then
       i=i+1
       local function set(name,value) SKIN:Bang("!SetOption",name..i,"Text",value or "") end
-      set("Line",fields[2]); set("Head",fields[3]); set("Platform",fields[4]~="" and ("["..fields[4].."]") or "")
+      set("Line",fields[2]); set("Head",fields[3]); set("Platform",filter=="" and ((fields[4] or "")~="" and fields[4] or "?") or "")
       set("Time",fields[5]); set("Minutes",(fields[6] or "").." min"); set("Detail",(fields[7]=="1" and "LIVE" or "PLAN").." "..(fields[8] or ""))
-      SKIN:Bang("!SetOption","Badge"..i,"Shape","Rectangle 12,"..(34+(i-1)*31)..",34,25 | Fill Color "..(colors[tonumber(fields[9])] or "90,90,90,255").." | StrokeWidth 0")
+      SKIN:Bang("!SetOption","Badge"..i,"Shape","Rectangle 12,"..(34+(i-1)*31)..",28,28 | Fill Color "..(colors[tonumber(fields[9])] or "90,90,90,255").." | StrokeWidth 0")
       SKIN:Bang("!ShowMeterGroup","Row"..i)
     end
   end
