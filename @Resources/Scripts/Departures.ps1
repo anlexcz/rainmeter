@@ -34,13 +34,13 @@ try {
     $when = [DateTimeOffset]::Parse([string]$stamp).ToLocalTime()
     $min = [math]::Ceiling(($when - [DateTimeOffset]::Now).TotalMinutes)
     if ($when -lt [DateTimeOffset]::Now) { continue }
-    [pscustomobject]@{when=$when;scheduled=$(if ($scheduled) {[DateTimeOffset]::Parse([string]$scheduled).ToLocalTime().ToString('HH:mm')} else {'--:--'});line=$d.route.short_name;head=$d.trip.headsign;platform=$(if ($d.stop.platform_code) {$d.stop.platform_code} else {$d.stop.platform});minutes=$min;live=[bool]$predicted;delay=$d.delay.minutes;type=$d.route.type;vehicle=$(if($d.trip.vehicle_registration_number){$d.trip.vehicle_registration_number}else{$d.vehicle.registration_number});vehicleType=$(if($d.trip.vehicle_type){$d.trip.vehicle_type}else{$d.vehicle.type});stopName=$d.stop.name}
+    [pscustomobject]@{when=$when;scheduled=$(if ($scheduled) {[DateTimeOffset]::Parse([string]$scheduled).ToLocalTime().ToString('HH:mm')} else {'--:--'});line=$d.route.short_name;head=$d.trip.headsign;platform=$(if ($d.stop.platform_code) {$d.stop.platform_code} else {$d.stop.platform});minutes=$min;live=[bool]$predicted;delay=$d.delay.minutes;type=$d.route.type;vehicle=$(if($d.trip.vehicle_registration_number){$d.trip.vehicle_registration_number}elseif($d.vehicle.registration_number){$d.vehicle.registration_number}elseif($d.trip.vehicle_id){$d.trip.vehicle_id}else{""});vehicleType=$(if($d.trip.vehicle_type){$d.trip.vehicle_type}else{$d.vehicle.type});stopName=$d.stop.name}
   }
   $rows = @($rows | Sort-Object when | Select-Object -First 100)
   function Clean($v) { ([string]$v) -replace '[\r\n\t]', ' ' }
   Write-Output ((@('HEADER',(Clean ($stops -join ' / ')),(Get-Item $cache).LastWriteTime.ToString('HH:mm:ss'),(Clean ($cfg.platforms -join ', ')),([int]$stale)) -join [char]9))
   foreach ($r in $rows) {
     $delay = if ($null -ne $r.delay -and $r.delay -gt 0) { '+' + $r.delay } else { '' }
-    Write-Output ((@('ROW',(Clean $r.line),(Clean $r.head),(Clean $r.platform),$r.scheduled,$r.minutes,([int]$r.live),$delay,$r.type,$r.when.ToUnixTimeSeconds(),(Clean $r.vehicle),(Clean $r.vehicleType),(Clean $r.stopName)) -join [char]9))
+    Write-Output ((@('ROW',(Clean $r.line),(Clean $r.head),(Clean $r.platform),$r.scheduled,$r.minutes,([int]$r.live),$delay,$r.type,$r.when.ToUnixTimeSeconds(),(Clean $r.vehicle),"",(Clean $r.stopName)) -join [char]9))
   }
 } catch { Write-Output 'ERROR' }
